@@ -1,8 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="splash">#202125</color>
-
-    <color name="finder_widget_background">#CC1A1A1A</color>
-    <color name="finder_widget_outline">#33FFFFFF</color>
-    <color name="finder_widget_content">#FFF3F3F3</color>
 </resources>

@@ -11,6 +11,7 @@ import eu.kanade.tachiyomi.ui.base.delegate.SecureActivityDelegateImpl
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegate
 import eu.kanade.tachiyomi.ui.base.delegate.ThemingDelegateImpl
 import eu.kanade.tachiyomi.util.system.prepareTabletUiContext
+import eu.kanade.tachiyomi.widget.FinderWidgetProvider
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -35,11 +36,16 @@ open class BaseActivity :
         val uiPreferences = appGraph.uiPreferences
         uiPreferences.themeMode.changes()
             .onEach(::setAppCompatDelegateThemeMode)
+            .drop(1)
+            .onEach { FinderWidgetProvider.updateWidgets(this) }
             .launchIn(lifecycleScope)
         combine(uiPreferences.appTheme.changes(), uiPreferences.themeDarkAmoled.changes(), ::Pair)
             .distinctUntilChanged()
             .drop(1)
-            .onEach { ActivityCompat.recreate(this) }
+            .onEach {
+                FinderWidgetProvider.updateWidgets(this)
+                ActivityCompat.recreate(this)
+            }
             .launchIn(lifecycleScope)
     }
 }

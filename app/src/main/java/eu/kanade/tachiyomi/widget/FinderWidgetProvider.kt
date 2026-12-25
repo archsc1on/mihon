@@ -10,8 +10,12 @@ import android.content.res.Configuration
 import android.os.LocaleList
 import android.widget.RemoteViews
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.ui.graphics.toArgb
+import eu.kanade.domain.ui.model.ThemeMode
+import eu.kanade.presentation.theme.getThemeColorScheme
 import eu.kanade.tachiyomi.R
 import eu.kanade.tachiyomi.ui.main.MainActivity
+import mihon.app.di.appGraph
 
 class FinderWidgetProvider : AppWidgetProvider() {
 
@@ -30,6 +34,31 @@ class FinderWidgetProvider : AppWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.widget_finder)
         val hints = localizedContext(context).resources.getStringArray(R.array.finder_widget_hints)
         views.setTextViewText(R.id.finder_widget_title, hints.random())
+
+        val uiPreferences = context.appGraph.uiPreferences
+        val isDark = when (uiPreferences.themeMode.get()) {
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+            ThemeMode.SYSTEM -> {
+                val uiMode = context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
+                uiMode == Configuration.UI_MODE_NIGHT_YES
+            }
+        }
+        val colorScheme = getThemeColorScheme(
+            context = context,
+            appTheme = uiPreferences.appTheme.get(),
+            isDark = isDark,
+            isAmoled = isDark && uiPreferences.themeDarkAmoled.get(),
+        )
+        val backgroundColor = colorScheme.surfaceContainerHigh.toArgb()
+        val outlineColor = colorScheme.outlineVariant.toArgb()
+        val contentColor = colorScheme.onSurface.toArgb()
+        views.setInt(R.id.finder_widget_background, "setColorFilter", backgroundColor)
+        views.setInt(R.id.finder_widget_outline, "setColorFilter", outlineColor)
+        views.setInt(R.id.finder_widget_search_icon, "setColorFilter", contentColor)
+        views.setInt(R.id.finder_widget_mic_icon, "setColorFilter", contentColor)
+        views.setTextColor(R.id.finder_widget_title, contentColor)
+
         val searchIntent = PendingIntent.getActivity(
             context,
             REQUEST_CODE_SEARCH,
