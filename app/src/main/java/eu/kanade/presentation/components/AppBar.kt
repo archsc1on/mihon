@@ -280,12 +280,21 @@ fun SearchToolbar(
     onClickCloseSearch: () -> Unit = { onChangeSearchQuery(null) },
     actions: @Composable RowScope.() -> Unit = {},
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    focusRequest: Int = 0,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
     val focusRequester = remember { FocusRequester() }
     val searchFieldState = rememberTextFieldState(searchQuery.orEmpty())
     val currentOnChangeSearchQuery by rememberUpdatedState(onChangeSearchQuery)
     val searchOpen by rememberUpdatedState(searchQuery != null)
+    val keyboardController = LocalSoftwareKeyboardController.current
+
+    LaunchedEffect(focusRequest, searchQuery != null) {
+        if (focusRequest > 0 && searchQuery != null) {
+            focusRequester.requestFocus()
+            keyboardController?.show()
+        }
+    }
 
     LaunchedEffect(searchFieldState) {
         snapshotFlow { searchFieldState.text.toString() }
@@ -306,7 +315,6 @@ fun SearchToolbar(
         titleContent = {
             if (searchQuery == null) return@AppBar titleContent()
 
-            val keyboardController = LocalSoftwareKeyboardController.current
             val focusManager = LocalFocusManager.current
             val inputModeManager = LocalInputModeManager.current
 

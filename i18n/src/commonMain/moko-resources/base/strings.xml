@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">Mihon</string>
+    <string name="finder_widget_label" translatable="false">Finder</string>
+    <string name="finder_widget_description">Search your library</string>
+    <string name="finder_widget_voice_description">Search your library by voice</string>
 
     <!-- Generic strings -->
     <string name="on">On</string>

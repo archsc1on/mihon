@@ -1,8 +1,10 @@
 package eu.kanade.tachiyomi.ui.main
 
 import android.animation.ValueAnimator
+import android.app.Activity
 import android.app.SearchManager
 import android.app.assist.AssistContent
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -10,10 +12,12 @@ import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.speech.RecognizerIntent
 import android.view.View
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +97,7 @@ import eu.kanade.tachiyomi.util.system.isBenchmarkBuildType
 import eu.kanade.tachiyomi.util.system.isNavigationBarNeedsScrim
 import eu.kanade.tachiyomi.util.system.updaterEnabled
 import eu.kanade.tachiyomi.util.view.setComposeContent
+import eu.kanade.tachiyomi.widget.FinderWidgetProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
@@ -175,6 +180,22 @@ class MainActivity : BaseActivity() {
     @Inject private lateinit var getIncognitoState: GetIncognitoState
 
     @Inject private lateinit var extensionManager: ExtensionManager
+
+    private val pendingFinderSearchQuery = MutableStateFlow<String?>(null)
+
+    private val speechRecognizerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val query = result.data
+                ?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+                ?.trim()
+            if (!query.isNullOrEmpty()) {
+                pendingFinderSearchQuery.value = query
+            }
+        }
+    }
 
     // To be checked by splash screen. If true then splash screen will be removed.
     var ready = false
@@ -356,6 +377,14 @@ class MainActivity : BaseActivity() {
                     navigator = navigator,
                     resultEventBus = resultEventBus,
                 )
+
+                val pendingFinderQuery by pendingFinderSearchQuery.collectAsState()
+                LaunchedEffect(pendingFinderQuery) {
+                    val query = pendingFinderQuery ?: return@LaunchedEffect
+                    pendingFinderSearchQuery.value = null
+                    navigator.popToRoot()
+                    resultEventBus.sendResult<TabEvent>(TabEvent.Library(query = query))
+                }
 
                 if (!isBenchmarkBuildType) {
                     if (isLaunch) CheckForUpdates()
@@ -668,7 +697,17 @@ class MainActivity : BaseActivity() {
             )
         }
 
+        var startVoiceSearch = false
         val tabToOpen = when (intent.action) {
+            FinderWidgetProvider.ACTION_FINDER_SEARCH -> {
+                navigator.popToRoot()
+                TabEvent.Library(query = "", focusSearch = true)
+            }
+            FinderWidgetProvider.ACTION_FINDER_VOICE -> {
+                navigator.popToRoot()
+                startVoiceSearch = true
+                TabEvent.Library(query = "", focusSearch = true)
+            }
             Constants.SHORTCUT_LIBRARY -> TabEvent.Library()
             Constants.SHORTCUT_MANGA -> {
                 val idToOpen = intent.extras?.getLong(Constants.MANGA_EXTRA) ?: return false
@@ -727,9 +766,23 @@ class MainActivity : BaseActivity() {
         if (tabToOpen != null) {
             resultEventBus.sendResult<TabEvent>(tabToOpen)
         }
+        if (startVoiceSearch) {
+            startFinderVoiceSearch()
+        }
 
         ready = true
         return true
+    }
+
+    private fun startFinderVoiceSearch() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+        }
+        try {
+            speechRecognizerLauncher.launch(intent)
+        } catch (_: ActivityNotFoundException) {
+            // No speech recognizer is installed, so keep the library search open for typing instead.
+        }
     }
 
     private fun Intent.isAddExtensionStoreIntent(): Boolean {

@@ -8,8 +8,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
@@ -67,6 +69,8 @@ fun LibraryTab() {
 
     val snackbarHostState = remember { SnackbarHostState() }
 
+    var searchFocusRequest by remember { mutableStateOf(0) }
+
     val onClickRefresh: suspend (Category?) -> Boolean = { category ->
         val started = LibraryUpdateWorker.startNow(context.workManager, category)
         scope.launch {
@@ -111,6 +115,7 @@ fun LibraryTab() {
                 },
                 searchQuery = state.searchQuery,
                 onSearchQueryChange = viewModel::search,
+                focusRequest = searchFocusRequest,
                 // For scroll overlay when no tab
                 scrollBehavior = scrollBehavior.takeIf { !state.showCategoryTabs },
             )
@@ -252,6 +257,7 @@ fun LibraryTab() {
 
     ResultEffect<LibrarySearchEvent> {
         viewModel.search(it.query)
+        if (it.focusSearch) searchFocusRequest++
     }
 
     ResultEffect<Unit>(resultKey = TopLevelRoute.Library.reselectEventKey) {
@@ -259,4 +265,4 @@ fun LibraryTab() {
     }
 }
 
-data class LibrarySearchEvent(val query: String)
+data class LibrarySearchEvent(val query: String, val focusSearch: Boolean = false)

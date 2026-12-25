@@ -211,7 +211,9 @@ fun HomeScreen() {
     ResultEffect<TabEvent> {
         val route = when (it) {
             is TabEvent.Library -> {
-                if (it.query != null) resultEventBus.sendResult(LibrarySearchEvent(it.query))
+                if (it.query != null || it.focusSearch) {
+                    resultEventBus.sendResult(LibrarySearchEvent(it.query.orEmpty(), it.focusSearch))
+                }
                 TopLevelRoute.Library
             }
             TabEvent.Updates -> TopLevelRoute.Updates
@@ -327,7 +329,11 @@ private fun tabBadge(tab: TopLevelRoute): (@Composable () -> Unit)? {
 }
 
 sealed interface TabEvent {
-    data class Library(val mangaIdToOpen: Long? = null, val query: String? = null) : TabEvent
+    data class Library(
+        val mangaIdToOpen: Long? = null,
+        val query: String? = null,
+        val focusSearch: Boolean = false,
+    ) : TabEvent
     data object Updates : TabEvent
     data object History : TabEvent
     data class Browse(val toExtensions: Boolean = false) : TabEvent
