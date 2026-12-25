@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.os.LocaleListCompat
 import eu.kanade.presentation.components.AppBar
 import eu.kanade.tachiyomi.util.system.LocaleHelper
+import eu.kanade.tachiyomi.widget.FinderWidgetProvider
 import mihon.core.navigation.LocalNavigator
 import mihon.icons.materialsymbols.MaterialSymbols
 import mihon.icons.materialsymbols.rounded.Check
@@ -48,6 +49,7 @@ fun AppLanguageScreen() {
             LocaleListCompat.forLanguageTags(currentLanguage)
         }
         AppCompatDelegate.setApplicationLocales(locale)
+        FinderWidgetProvider.updateWidgets(context)
     }
 
     Scaffold(

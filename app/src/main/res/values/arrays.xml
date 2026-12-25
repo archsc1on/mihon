@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="finder_widget_hints">
+        <item>Search Manga...</item>
+        <item>Search Manhwa...</item>
+        <item>Search Manhua...</item>
+        <item>What to read today?</item>
+        <item>Find something new...</item>
+        <item>Search your library...</item>
+        <item>Continue reading...</item>
+    </string-array>
+</resources>

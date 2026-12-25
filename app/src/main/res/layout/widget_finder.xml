@@ -6,21 +6,21 @@
     <LinearLayout
         android:id="@+id/finder_widget_root"
         android:layout_width="match_parent"
-        android:layout_height="44dp"
+        android:layout_height="52dp"
         android:layout_gravity="center_vertical"
         android:background="@drawable/bg_finder_widget"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingEnd="8dp">
+        android:paddingEnd="16dp">
 
         <ImageView
             android:id="@+id/finder_widget_search_icon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:contentDescription="@null"
             android:src="@android:drawable/ic_menu_search"
-            android:tint="#FFFFFFFF" />
+            android:tint="@color/finder_widget_content" />
 
         <TextView
             android:id="@+id/finder_widget_title"
@@ -33,19 +33,26 @@
             android:maxLines="1"
             android:paddingStart="10dp"
             android:text="@string/finder_widget_label"
-            android:textColor="#FFFFFFFF"
+            android:textColor="@color/finder_widget_content"
             android:textSize="16sp" />
 
-        <ImageView
+        <FrameLayout
             android:id="@+id/finder_widget_mic"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:clickable="true"
             android:contentDescription="@string/finder_widget_voice_description"
-            android:focusable="false"
-            android:padding="8dp"
-            android:src="@android:drawable/ic_btn_speak_now"
-            android:tint="#FFFFFFFF" />
+            android:focusable="false">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="@null"
+                android:src="@android:drawable/ic_btn_speak_now"
+                android:tint="@color/finder_widget_content" />
+
+        </FrameLayout>
 
     </LinearLayout>
 

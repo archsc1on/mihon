@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="finder_widget_hints">
+        <item>Cari Manga...</item>
+        <item>Cari Manhwa...</item>
+        <item>Cari Manhua...</item>
+        <item>Cari komik apa hari ini?</item>
+        <item>Mau baca apa?</item>
+        <item>Temukan bacaan baru...</item>
+        <item>Cari di pustaka...</item>
+        <item>Lanjut baca...</item>
+    </string-array>
+</resources>
